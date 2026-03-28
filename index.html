@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spendix">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Spendix — Vergara Enterprises</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0D0F11; --card:#161A1F; --border:#2A2F37;
+  --accent:#3B82F6; --green:#10B981; --purple:#8B5CF6;
+  --amber:#F59E0B; --red:#EF4444;
+  --text:#E5E7EB; --muted:#9CA3AF; --dim:#6B7280;
+  --greenSoft:rgba(16,185,129,0.12); --purpleSoft:rgba(139,92,246,0.12);
+  --accentSoft:rgba(59,130,246,0.12); --redSoft:rgba(239,68,68,0.12);
+  --navBg:rgba(13,15,17,0.95);
+}
+.light {
+  --bg:#F8F9FB; --card:#FFFFFF; --border:#E5E7EB;
+  --accent:#3B82F6; --green:#059669; --purple:#7C3AED;
+  --amber:#D97706; --red:#DC2626;
+  --text:#111827; --muted:#6B7280; --dim:#9CA3AF;
+  --greenSoft:rgba(5,150,105,0.08); --purpleSoft:rgba(124,58,237,0.08);
+  --accentSoft:rgba(59,130,246,0.08); --redSoft:rgba(220,38,38,0.08);
+  --navBg:rgba(255,255,255,0.95);
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body { font-family:'DM Sans',system-ui,sans-serif; background:var(--bg); color:var(--text);
+  max-width:520px; margin:0 auto; padding:0 0 90px; min-height:100vh;
+  -webkit-font-smoothing:antialiased; }
+input,select,textarea { font-family:inherit; }
+
+/* ─── Components ─── */
+.header { padding:20px 16px 0; display:flex; align-items:center; justify-content:space-between; }
+.logo { font-size:34px; font-weight:800; letter-spacing:-1.5px; line-height:1.1;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+.logo-sub { font-size:10px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--dim); margin-top:3px; }
+.page-title { font-size:22px; font-weight:700; letter-spacing:-0.5px; }
+.hdr-actions { display:flex; align-items:center; gap:8px; }
+
+.card { background:var(--card); border-radius:14px; border:1px solid var(--border); padding:16px; margin-bottom:12px; }
+.label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:var(--dim); margin-bottom:6px; display:block; }
+.inp { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; outline:none; }
+.sel { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; outline:none; appearance:none; }
+.btn { padding:12px 20px; border-radius:12px; border:none; font-weight:600; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:all 0.15s; }
+.btn-p { background:var(--accent); color:#fff; }
+.btn-s { background:var(--card); color:var(--text); border:1px solid var(--border); }
+.pill { padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; border:none; transition:all 0.15s; }
+.pill-on { background:var(--accent); color:#fff; border:1px solid var(--accent); }
+.pill-off { background:var(--card); color:var(--muted); border:1px solid var(--border); }
+
+.badge-personal { font-size:10px; font-weight:600; padding:2px 8px; border-radius:6px; background:var(--greenSoft); color:var(--green); }
+.badge-professional { font-size:10px; font-weight:600; padding:2px 8px; border-radius:6px; background:var(--purpleSoft); color:var(--purple); }
+
+.theme-btn { background:var(--card); border:1px solid var(--border); border-radius:10px; width:36px; height:36px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; color:var(--muted); }
+
+.hero-card { background:linear-gradient(135deg,var(--accentSoft),var(--purpleSoft)); text-align:center; padding:28px; }
+.hero-total { font-size:42px; font-weight:800; letter-spacing:-2px;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+.hero-count { font-size:13px; color:var(--muted); margin-top:4px; }
+
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 16px; }
+.stat-card { text-align:center; }
+.stat-label { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--dim); }
+.stat-val { font-size:24px; font-weight:700; margin-top:6px; }
+
+.bar-bg { height:6px; border-radius:3px; background:var(--border); }
+.bar-fill { height:100%; border-radius:3px; transition:width 0.5s; }
+
+.row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; }
+.row + .row { border-top:1px solid color-mix(in srgb, var(--border) 30%, transparent); }
+.row-sm { font-size:13px; }
+
+.expense-item { display:flex; align-items:center; gap:12px; padding:12px 14px; }
+.expense-photo { width:40px; height:40px; border-radius:8px; object-fit:cover; flex-shrink:0; }
+.expense-desc { font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:65%; }
+.expense-amt { font-size:15px; font-weight:700; flex-shrink:0; }
+.expense-meta { font-size:11px; color:var(--dim); margin-top:3px; }
+.expense-tags { margin-top:4px; }
+
+.date-header { font-size:12px; font-weight:700; color:var(--dim); padding:12px 4px 6px; text-transform:uppercase; letter-spacing:0.8px; }
+
+.icon-btn { background:none; border:none; cursor:pointer; padding:4px; }
+.icon-edit { color:var(--dim); }
+.icon-del { color:var(--red); opacity:0.6; }
+
+.photo-btns { display:flex; gap:10px; margin-bottom:16px; }
+.photo-btns .btn { flex:1; justify-content:center; }
+.photo-preview { width:100%; border-radius:10px; max-height:160px; object-fit:cover; margin-bottom:16px; }
+.photo-remove { position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.6); border:none; border-radius:50%;
+  width:26px; height:26px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#fff; font-size:18px; }
+
+.cat-toggle { display:flex; gap:8px; margin-bottom:14px; }
+.cat-btn { flex:1; text-align:center; padding:8px 14px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid; }
+.cat-personal-on { background:var(--greenSoft); color:var(--green); border-color:color-mix(in srgb, var(--green) 30%, transparent); }
+.cat-professional-on { background:var(--purpleSoft); color:var(--purple); border-color:color-mix(in srgb, var(--purple) 30%, transparent); }
+.cat-off { background:var(--bg); color:var(--dim); border-color:var(--border); }
+
+.field { margin-bottom:14px; }
+.field-row { display:grid; grid-template-columns:1fr auto; gap:10px; margin-bottom:14px; }
+.dop-hint { font-size:12px; color:var(--amber); margin-top:-8px; margin-bottom:14px; }
+
+.filters { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; padding:0 16px; }
+.total-bar { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; }
+.total-count { font-size:13px; color:var(--muted); }
+.total-num { font-size:20px; font-weight:800; }
+
+.nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:520px;
+  background:var(--navBg); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:10px 0 env(safe-area-inset-bottom, 10px); z-index:100; }
+.nav-item { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; font-weight:600;
+  cursor:pointer; background:none; border:none; padding:4px 12px; }
+.nav-item.active { color:var(--accent); }
+.nav-item:not(.active) { color:var(--dim); }
+.nav-add-circle { background:var(--accent); border-radius:50%; width:38px; height:38px; display:flex; align-items:center;
+  justify-content:center; margin-top:-12px; box-shadow:0 4px 16px rgba(59,130,246,0.4); color:#fff; }
+
+.extracting { text-align:center; padding:20px; color:var(--accent); }
+.extracted-ok { font-size:13px; font-weight:600; color:var(--green); margin-bottom:12px; }
+.extracted-detail { font-size:12px; color:var(--dim); line-height:1.8; }
+.extracted-actions { display:flex; gap:10px; margin-top:16px; }
+.extracted-actions .btn { flex:1; justify-content:center; }
+
+.empty { text-align:center; padding:40px; color:var(--dim); }
+.link-btn { background:none; border:none; color:var(--accent); font-size:12px; font-weight:600; cursor:pointer; }
+
+.proj-item { display:flex; justify-content:space-between; align-items:center; padding:8px 0; }
+.proj-item + .proj-item { border-top:1px solid color-mix(in srgb, var(--border) 30%, transparent); }
+.proj-name { font-size:14px; font-weight:500; }
+.proj-total { font-size:11px; color:var(--dim); }
+
+.add-proj-row { display:flex; gap:8px; }
+.add-proj-row .inp { flex:1; }
+
+@media(max-width:380px) {
+  .logo { font-size:28px; }
+  .hero-total { font-size:34px; }
+  .stat-val { font-size:20px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// SPENDIX — Vergara Enterprises
+// ══════════════════════════════════════════════════════════════
+
+const DOP_RATE = 61.3;
+const PAYMENT_METHODS = ["MC ...7151","BHD Visa Infinite","Banco Popular Black","Citi AAdvantage","Cash (USD)","Cash (DOP)","Other"];
+
+// ─── State ───
+const S = {
+  theme: "dark",
+  view: "dashboard",
+  editId: null,
+  filterCat: "all",
+  filterProj: "all",
+  expenses: [],
+  projects: {
+    personal: [{ id:"sf-trip-2026", name:"SF Family Trip — Mar 2026" }],
+    professional: [{ id:"soventix-travel", name:"Soventix Business Travel" }]
+  },
+  form: freshForm(),
+  photoData: null,
+  extracting: false,
+  extractedData: null,
+  newProjName: "",
+  newProjCat: "personal"
+};
+
+const SEED = [
+  { id:"e1", date:"2026-03-27", category:"personal", project:"sf-trip-2026", description:"Taxi to AILA", location:"SDQ", amountUSD:44.05, amountOriginal:2700, currency:"DOP", paymentMethod:"Cash (DOP)", photo:null },
+  { id:"e2", date:"2026-03-27", category:"personal", project:"sf-trip-2026", description:"Luggage porter tip", location:"SDQ Airport", amountUSD:8.16, amountOriginal:500, currency:"DOP", paymentMethod:"Cash (DOP)", photo:null },
+  { id:"e3", date:"2026-03-27", category:"personal", project:"sf-trip-2026", description:"VIP service tip", location:"SDQ Airport", amountUSD:6.53, amountOriginal:400, currency:"DOP", paymentMethod:"Cash (DOP)", photo:null },
+  { id:"e4", date:"2026-03-27", category:"personal", project:"sf-trip-2026", description:"Lunch + dessert — Pilot House", location:"Wyndham MIA", amountUSD:162.03, amountOriginal:162.03, currency:"USD", paymentMethod:"MC ...7151", photo:null },
+  { id:"e5", date:"2026-03-27", category:"personal", project:"sf-trip-2026", description:"Wyndham day-use room", location:"MIA", amountUSD:142.38, amountOriginal:142.38, currency:"USD", paymentMethod:"MC ...7151", photo:null },
+  { id:"e6", date:"2026-03-27", category:"personal", project:"sf-trip-2026", description:"Merienda Isabel (jugo mango + frutas)", location:"MIA Airport", amountUSD:20.00, amountOriginal:20.00, currency:"USD", paymentMethod:"Cash/Card", photo:null },
+  { id:"e7", date:"2026-03-27", category:"personal", project:"sf-trip-2026", description:"Books & Books", location:"MIA Airport", amountUSD:45.99, amountOriginal:45.99, currency:"USD", paymentMethod:"Card (BHD/Pop)", photo:null },
+  { id:"e8", date:"2026-03-27", category:"personal", project:"sf-trip-2026", description:"Cena — La Carreta", location:"MIA Airport", amountUSD:81.32, amountOriginal:81.32, currency:"USD", paymentMethod:"Card", photo:null },
+];
+
+function freshForm() {
+  return { date:new Date().toISOString().slice(0,10), category:"personal", project:"sf-trip-2026",
+    description:"", location:"", amountOriginal:"", currency:"USD", paymentMethod:"Cash (USD)", photo:null };
+}
+
+// ─── Persistence ───
+function save() { localStorage.setItem("spendix_data", JSON.stringify({ expenses:S.expenses, projects:S.projects, theme:S.theme })); }
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem("spendix_data"));
+    if (d && d.expenses && d.expenses.length > 0) { S.expenses = d.expenses; S.projects = d.projects || S.projects; S.theme = d.theme || "dark"; }
+    else { S.expenses = SEED.slice(); }
+  } catch { S.expenses = SEED.slice(); }
+}
+
+// ─── Helpers ───
+const fmt = n => "$" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const fmtDate = d => { const dt = new Date(d+"T12:00:00"); return dt.toLocaleDateString("en-US",{month:"short",day:"numeric"}); };
+const fmtDateFull = d => { const dt = new Date(d+"T12:00:00"); return dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}); };
+const toUSD = (amt,cur) => cur==="DOP" ? amt/DOP_RATE : amt;
+const allProjects = () => [...(S.projects.personal||[]),...(S.projects.professional||[])];
+const projName = id => { const p = allProjects().find(x=>x.id===id); return p ? p.name : id; };
+const projsForCat = cat => cat==="personal" ? (S.projects.personal||[]) : (S.projects.professional||[]);
+
+function applyTheme() {
+  document.body.classList.toggle("light", S.theme==="light");
+}
+
+// ─── AI Receipt Extraction ───
+async function extractFromPhoto(base64) {
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514", max_tokens:1000,
+        messages:[{ role:"user", content:[
+          { type:"image", source:{ type:"base64", media_type:"image/jpeg", data:base64 }},
+          { type:"text", text:`Extract expense info from this receipt/charge image. Return ONLY a JSON object (no markdown, no backticks) with these fields:
+{"description":"short description","location":"merchant/location","amount":number,"currency":"USD" or "DOP" or other,"date":"YYYY-MM-DD" if visible,"paymentMethod":"card type and last 4 digits or Cash","items":"brief list if visible"}
+If a field is not visible, use null.` }
+        ]}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.map(b=>b.text||"").join("")||"";
+    return JSON.parse(text.replace(/```json|```/g,"").trim());
+  } catch(e) { console.error("AI error:",e); return null; }
+}
+
+function fileToBase64(file) {
+  return new Promise((res,rej) => {
+    const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+
+// ─── SVG Icons ───
+const IC = {
+  dollar: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+  receipt: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>`,
+  plus: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  folder: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+  export: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  camera: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+  upload: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+  edit: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+  x: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  spark: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L9 12l-7 0 5.5 5-2 9L12 19l6.5 7-2-9L22 12h-7z"/></svg>`,
+};
+
+// ══════════════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════════════
+function render() {
+  applyTheme();
+  const app = document.getElementById("app");
+  app.innerHTML = renderHeader() + `<div style="padding:16px 0 0">` + renderView() + `</div>` + renderNav();
+}
+
+function renderHeader() {
+  const themeIcon = S.theme==="dark" ? "☀️" : "🌙";
+  let left;
+  if (S.view==="dashboard") {
+    left = `<div><div class="logo">Spendix</div><div class="logo-sub">Vergara Enterprises</div></div>`;
+  } else {
+    const titles = { list:"Expenses", add:S.editId?"Edit Expense":"New Expense", projects:"Projects", "photo-review":"Scan Receipt" };
+    left = `<div class="page-title">${titles[S.view]||"Spendix"}</div>`;
+  }
+  let btns = `<button class="theme-btn" data-action="toggle-theme">${themeIcon}</button>`;
+  if (S.view==="dashboard"||S.view==="list") {
+    btns += `<button class="btn btn-p" style="padding:8px 14px;font-size:13px" data-action="go-add">${IC.plus} Add</button>`;
+  }
+  if (S.view==="add"||S.view==="photo-review") {
+    btns += `<button class="icon-btn" data-action="go-list" style="color:var(--dim)">${IC.x}</button>`;
+  }
+  return `<div class="header">${left}<div class="hdr-actions">${btns}</div></div>`;
+}
+
+function renderView() {
+  switch(S.view) {
+    case "dashboard": return renderDashboard();
+    case "list": return renderList();
+    case "add": return renderForm();
+    case "photo-review": return renderPhotoReview();
+    case "projects": return renderProjects();
+    default: return "";
+  }
+}
+
+function renderNav() {
+  const item = (view,icon,label,extra="") => {
+    const cls = S.view===view ? "nav-item active" : "nav-item";
+    return `<button class="${cls}" data-action="nav" data-view="${view}">${extra||icon}<span>${label}</span></button>`;
+  };
+  const addCircle = `<div class="nav-add-circle">${IC.plus}</div>`;
+  return `<div class="nav">
+    ${item("dashboard",IC.dollar,"Dashboard")}
+    ${item("list",IC.receipt,"Expenses")}
+    ${item("add","","Add",addCircle)}
+    ${item("projects",IC.folder,"Projects")}
+    <button class="nav-item" data-action="export-csv">${IC.export}<span>Export</span></button>
+  </div>`;
+}
+
+// ─── Dashboard ───
+function renderDashboard() {
+  const total = S.expenses.reduce((s,e)=>s+e.amountUSD,0);
+  const byProject = {}, byCat = { personal:0, professional:0 }, byPay = {};
+  S.expenses.forEach(e => {
+    byProject[e.project] = (byProject[e.project]||0) + e.amountUSD;
+    byCat[e.category] = (byCat[e.category]||0) + e.amountUSD;
+    byPay[e.paymentMethod] = (byPay[e.paymentMethod]||0) + e.amountUSD;
+  });
+  const topProj = Object.entries(byProject).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxProj = Math.max(...topProj.map(p=>p[1]),1);
+  const topPay = Object.entries(byPay).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const recent = [...S.expenses].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,4);
+
+  let projRows = topProj.map(([id,t]) => {
+    const cat = S.expenses.find(e=>e.project===id)?.category||"personal";
+    const pct = (t/maxProj)*100;
+    const clr = cat==="personal"?"var(--green)":"var(--purple)";
+    return `<div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:13px;font-weight:500">${projName(id)}</span>
+        <span style="font-size:13px;font-weight:700;color:${clr}">${fmt(t)}</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${clr}"></div></div>
+    </div>`;
+  }).join("");
+
+  let payRows = topPay.map(([m,t]) =>
+    `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:13px;color:var(--muted)">${m}</span>
+      <span style="font-size:13px;font-weight:600">${fmt(t)}</span>
+    </div>`
+  ).join("");
+
+  let recentRows = recent.map(e =>
+    `<div class="row"><div>
+      <div style="font-size:13px;font-weight:500">${e.description}</div>
+      <div style="font-size:11px;color:var(--dim)">${fmtDate(e.date)} · ${e.location}</div>
+    </div><div style="font-size:14px;font-weight:700">${fmt(e.amountUSD)}</div></div>`
+  ).join("");
+
+  return `<div style="padding:0 16px">
+    <div class="card hero-card">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:8px">Your Tab</div>
+      <div class="hero-total">${fmt(total)}</div>
+      <div class="hero-count">${S.expenses.length} transactions</div>
+    </div>
+    <div class="stat-grid">
+      <div class="card stat-card"><div class="stat-label">Personal</div><div class="stat-val" style="color:var(--green)">${fmt(byCat.personal)}</div></div>
+      <div class="card stat-card"><div class="stat-label">Professional</div><div class="stat-val" style="color:var(--purple)">${fmt(byCat.professional)}</div></div>
+    </div>
+    ${topProj.length ? `<div class="card"><div class="label" style="margin-bottom:12px">By Project / Trip</div>${projRows}</div>` : ""}
+    ${topPay.length ? `<div class="card"><div class="label" style="margin-bottom:12px">By Payment Method</div>${payRows}</div>` : ""}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span class="label">Recent</span>
+        <button class="link-btn" data-action="go-list">View All →</button>
+      </div>
+      ${recentRows}
+    </div>
+  </div>`;
+}
+
+// ─── Expense List ───
+function renderList() {
+  const filtered = S.expenses.filter(e => {
+    if (S.filterCat!=="all" && e.category!==S.filterCat) return false;
+    if (S.filterProj!=="all" && e.project!==S.filterProj) return false;
+    return true;
+  }).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  const totalUSD = filtered.reduce((s,e)=>s+e.amountUSD,0);
+
+  const projOpts = allProjects().map(p=>`<option value="${p.id}" ${S.filterProj===p.id?"selected":""}>${p.name}</option>`).join("");
+
+  const grouped = {};
+  filtered.forEach(e => { if (!grouped[e.date]) grouped[e.date]=[]; grouped[e.date].push(e); });
+  const dates = Object.keys(grouped).sort().reverse();
+
+  let expenseHTML = dates.map(date => {
+    let items = grouped[date].map(e => {
+      const photoTag = e.photo ? `<img src="${e.photo}" class="expense-photo">` : "";
+      const origTag = e.currency!=="USD" ? `<span style="margin-left:4px;color:var(--amber)">(${e.amountOriginal.toLocaleString()} ${e.currency})</span>` : "";
+      return `<div class="card expense-item">
+        ${photoTag}
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:start">
+            <div class="expense-desc">${e.description}</div>
+            <div class="expense-amt">${fmt(e.amountUSD)}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px">
+            <div class="expense-meta">${e.location} · ${e.paymentMethod}${origTag}</div>
+            <div style="display:flex;gap:6px">
+              <button class="icon-btn icon-edit" data-action="edit" data-id="${e.id}">${IC.edit}</button>
+              <button class="icon-btn icon-del" data-action="delete" data-id="${e.id}">${IC.trash}</button>
+            </div>
+          </div>
+          <div class="expense-tags">
+            <span class="badge-${e.category}">${e.category}</span>
+            <span style="font-size:10px;color:var(--dim);margin-left:6px">${projName(e.project)}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+    return `<div class="date-header">${fmtDateFull(date)}</div>${items}`;
+  }).join("");
+
+  if (!filtered.length) expenseHTML = `<div class="empty">No expenses found</div>`;
+
+  const pillCls = v => S.filterCat===v ? "pill pill-on" : "pill pill-off";
+
+  return `<div class="filters">
+    <button class="${pillCls("all")}" data-action="filter-cat" data-val="all">All</button>
+    <button class="${pillCls("personal")}" data-action="filter-cat" data-val="personal">Personal</button>
+    <button class="${pillCls("professional")}" data-action="filter-cat" data-val="professional">Professional</button>
+    <select class="pill pill-off" style="padding-right:8px" data-action="filter-proj-sel" id="filterProjSel">
+      <option value="all" ${S.filterProj==="all"?"selected":""}>All Projects</option>
+      ${projOpts}
+    </select>
+  </div>
+  <div style="padding:0 16px">
+    <div class="card total-bar">
+      <span class="total-count">${filtered.length} expenses</span>
+      <span class="total-num">${fmt(totalUSD)}</span>
+    </div>
+    ${expenseHTML}
+  </div>`;
+}
+
+// ─── Add/Edit Form ───
+function renderForm() {
+  const f = S.form;
+  const projOpts = projsForCat(f.category).map(p=>`<option value="${p.id}" ${f.project===p.id?"selected":""}>${p.name}</option>`).join("");
+  const payOpts = PAYMENT_METHODS.map(m=>`<option value="${m}" ${f.paymentMethod===m?"selected":""}>${m}</option>`).join("");
+  const curOpts = ["USD","DOP","EUR"].map(c=>`<option value="${c}" ${f.currency===c?"selected":""}>${c}</option>`).join("");
+
+  const photoHTML = f.photo ? `<div style="position:relative"><img src="${f.photo}" class="photo-preview"><button class="photo-remove" data-action="remove-photo">✕</button></div>` : "";
+
+  const dopHint = f.currency==="DOP" && f.amountOriginal ? `<div class="dop-hint">≈ ${fmt(parseFloat(f.amountOriginal)/DOP_RATE)} at ${DOP_RATE} DOP/USD</div>` : "";
+
+  const catBtnCls = c => f.category===c ? (c==="personal"?"cat-btn cat-personal-on":"cat-btn cat-professional-on") : "cat-btn cat-off";
+
+  return `<div style="padding:0 16px"><div class="card">
+    <div class="photo-btns">
+      <button class="btn btn-s" data-action="camera">${IC.camera} Camera</button>
+      <button class="btn btn-s" data-action="upload">${IC.upload} Upload</button>
+    </div>
+    <input type="file" accept="image/*" capture="environment" id="cameraInput" style="display:none">
+    <input type="file" accept="image/*" id="fileInput" style="display:none">
+    ${photoHTML}
+    <div class="field"><label class="label">Category</label>
+      <div class="cat-toggle">
+        <button class="${catBtnCls("personal")}" data-action="set-cat" data-val="personal">Personal</button>
+        <button class="${catBtnCls("professional")}" data-action="set-cat" data-val="professional">Professional</button>
+      </div>
+    </div>
+    <div class="field"><label class="label">Project / Trip</label><select class="sel" id="formProject">${projOpts}</select></div>
+    <div class="field"><label class="label">Date</label><input type="date" class="inp" id="formDate" value="${f.date}"></div>
+    <div class="field"><label class="label">Description</label><input class="inp" id="formDesc" value="${f.description}" placeholder="What was it?"></div>
+    <div class="field"><label class="label">Location</label><input class="inp" id="formLoc" value="${f.location}" placeholder="Where?"></div>
+    <div class="field-row">
+      <div><label class="label">Amount</label><input type="number" step="0.01" class="inp" id="formAmt" value="${f.amountOriginal}" placeholder="0.00"></div>
+      <div><label class="label">Currency</label><select class="sel" id="formCur" style="width:90px">${curOpts}</select></div>
+    </div>
+    ${dopHint}
+    <div class="field"><label class="label">Payment Method</label><select class="sel" id="formPay">${payOpts}</select></div>
+    <button class="btn btn-p" style="width:100%;justify-content:center;font-size:15px" data-action="save-expense">${S.editId?"Update Expense":"Save Expense"}</button>
+    ${S.editId ? `<button class="btn btn-s" style="width:100%;justify-content:center;margin-top:8px" data-action="cancel-edit">Cancel</button>` : ""}
+  </div></div>`;
+}
+
+// ─── Photo Review ───
+function renderPhotoReview() {
+  const img = S.photoData ? `<img src="${S.photoData}" class="photo-preview">` : "";
+  let body;
+  if (S.extracting) {
+    body = `<div class="extracting">${IC.spark} Extracting receipt data...</div>`;
+  } else if (S.extractedData) {
+    const d = S.extractedData;
+    let details = "";
+    if (d.description) details += `<div><strong>Description:</strong> ${d.description}</div>`;
+    if (d.location) details += `<div><strong>Location:</strong> ${d.location}</div>`;
+    if (d.amount) details += `<div><strong>Amount:</strong> ${d.amount} ${d.currency||""}</div>`;
+    if (d.date) details += `<div><strong>Date:</strong> ${d.date}</div>`;
+    if (d.paymentMethod) details += `<div><strong>Payment:</strong> ${d.paymentMethod}</div>`;
+    if (d.items) details += `<div><strong>Items:</strong> ${d.items}</div>`;
+    body = `<div class="extracted-ok">✓ Data extracted — review & edit below</div>
+      <div class="extracted-detail">${details}</div>
+      <div class="extracted-actions">
+        <button class="btn btn-p" data-action="review-edit">Edit & Save</button>
+        <button class="btn btn-s" data-action="review-save">Save As-Is</button>
+      </div>`;
+  } else {
+    body = `<div class="empty">Could not extract data. <button class="link-btn" data-action="go-add">Enter manually</button></div>`;
+  }
+  return `<div style="padding:0 16px"><div class="card">${img}${body}</div></div>`;
+}
+
+// ─── Projects ───
+function renderProjects() {
+  const byProject = {};
+  S.expenses.forEach(e => { byProject[e.project]=(byProject[e.project]||0)+e.amountUSD; });
+
+  const catBtnCls = c => S.newProjCat===c ? (c==="personal"?"cat-btn cat-personal-on":"cat-btn cat-professional-on") : "cat-btn cat-off";
+
+  const renderGroup = (cat, color) => {
+    const items = (S.projects[cat]||[]).map(p =>
+      `<div class="proj-item"><div><div class="proj-name">${p.name}</div><div class="proj-total">${byProject[p.id]?fmt(byProject[p.id]):"$0.00"}</div></div></div>`
+    ).join("");
+    return `<div class="card"><div class="label" style="color:var(--${color})">${cat.charAt(0).toUpperCase()+cat.slice(1)}</div>${items}</div>`;
+  };
+
+  return `<div style="padding:0 16px">
+    <div class="card">
+      <div class="label" style="margin-bottom:10px">Add New Project / Trip</div>
+      <div class="cat-toggle" style="margin-bottom:10px">
+        <button class="${catBtnCls("personal")}" data-action="set-newproj-cat" data-val="personal">Personal</button>
+        <button class="${catBtnCls("professional")}" data-action="set-newproj-cat" data-val="professional">Professional</button>
+      </div>
+      <div class="add-proj-row">
+        <input class="inp" id="newProjName" placeholder="Project name..." value="${S.newProjName}">
+        <button class="btn btn-p" style="padding:10px 16px" data-action="add-project">${IC.plus}</button>
+      </div>
+    </div>
+    ${renderGroup("personal","green")}
+    ${renderGroup("professional","purple")}
+    <button class="btn btn-s" style="width:100%;justify-content:center;margin-top:8px" data-action="export-csv">${IC.export} Export CSV</button>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn btn-s" style="flex:1;justify-content:center" data-action="export-json">${IC.export} Export JSON</button>
+      <label class="btn btn-s" style="flex:1;justify-content:center;cursor:pointer">${IC.upload} Import JSON<input type="file" accept=".json" id="importJson" style="display:none"></label>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// EVENT HANDLING (delegation)
+// ══════════════════════════════════════════════════════════════
+document.addEventListener("click", function(e) {
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const action = btn.dataset.action;
+
+  switch(action) {
+    case "toggle-theme": S.theme = S.theme==="dark"?"light":"dark"; save(); render(); break;
+    case "go-add": S.form = freshForm(); S.editId = null; S.view = "add"; render(); break;
+    case "go-list": S.view = "list"; S.editId = null; S.form = freshForm(); render(); break;
+    case "nav": S.view = btn.dataset.view; if (btn.dataset.view==="add") { S.form=freshForm(); S.editId=null; } render(); break;
+    case "filter-cat": S.filterCat = btn.dataset.val; render(); break;
+
+    case "set-cat": {
+      S.form.category = btn.dataset.val;
+      const ps = projsForCat(btn.dataset.val);
+      S.form.project = ps.length ? ps[0].id : "";
+      render(); break;
+    }
+    case "set-newproj-cat": S.newProjCat = btn.dataset.val; render(); break;
+
+    case "camera": document.getElementById("cameraInput")?.click(); break;
+    case "upload": document.getElementById("fileInput")?.click(); break;
+    case "remove-photo": S.form.photo = null; render(); break;
+
+    case "save-expense": saveExpense(); break;
+    case "cancel-edit": S.editId=null; S.form=freshForm(); S.view="list"; render(); break;
+
+    case "edit": {
+      const exp = S.expenses.find(x=>x.id===btn.dataset.id);
+      if (!exp) break;
+      S.form = { date:exp.date, category:exp.category, project:exp.project, description:exp.description,
+        location:exp.location, amountOriginal:exp.amountOriginal.toString(), currency:exp.currency,
+        paymentMethod:exp.paymentMethod, photo:exp.photo };
+      S.editId = exp.id; S.view = "add"; render(); break;
+    }
+    case "delete": S.expenses = S.expenses.filter(x=>x.id!==btn.dataset.id); save(); render(); break;
+
+    case "review-edit": S.view = "add"; render(); break;
+    case "review-save": saveExpense(); break;
+
+    case "add-project": addProject(); break;
+    case "export-csv": exportCSV(); break;
+    case "export-json": exportJSON(); break;
+  }
+});
+
+// Filter project select
+document.addEventListener("change", function(e) {
+  if (e.target.id==="filterProjSel") { S.filterProj = e.target.value; render(); }
+  if (e.target.id==="formProject") S.form.project = e.target.value;
+  if (e.target.id==="formDate") S.form.date = e.target.value;
+  if (e.target.id==="formDesc") S.form.description = e.target.value;
+  if (e.target.id==="formLoc") S.form.location = e.target.value;
+  if (e.target.id==="formAmt") S.form.amountOriginal = e.target.value;
+  if (e.target.id==="formCur") { S.form.currency = e.target.value; render(); }
+  if (e.target.id==="formPay") S.form.paymentMethod = e.target.value;
+  if (e.target.id==="newProjName") S.newProjName = e.target.value;
+
+  // File inputs
+  if (e.target.id==="cameraInput" || e.target.id==="fileInput") {
+    handlePhotoFile(e.target.files[0]);
+  }
+  if (e.target.id==="importJson") {
+    importJSON(e.target.files[0]);
+  }
+});
+document.addEventListener("input", function(e) {
+  if (e.target.id==="formDesc") S.form.description = e.target.value;
+  if (e.target.id==="formLoc") S.form.location = e.target.value;
+  if (e.target.id==="formAmt") S.form.amountOriginal = e.target.value;
+  if (e.target.id==="newProjName") S.newProjName = e.target.value;
+});
+
+// ─── Actions ───
+function readFormFields() {
+  const el = id => document.getElementById(id);
+  if (el("formProject")) S.form.project = el("formProject").value;
+  if (el("formDate")) S.form.date = el("formDate").value;
+  if (el("formDesc")) S.form.description = el("formDesc").value;
+  if (el("formLoc")) S.form.location = el("formLoc").value;
+  if (el("formAmt")) S.form.amountOriginal = el("formAmt").value;
+  if (el("formCur")) S.form.currency = el("formCur").value;
+  if (el("formPay")) S.form.paymentMethod = el("formPay").value;
+}
+
+function saveExpense() {
+  readFormFields();
+  const f = S.form;
+  const amt = parseFloat(f.amountOriginal);
+  if (!f.description || isNaN(amt)) { alert("Please fill description and amount"); return; }
+  const expense = {
+    id: S.editId || "e" + Date.now(),
+    date: f.date, category: f.category, project: f.project,
+    description: f.description, location: f.location,
+    amountUSD: toUSD(amt, f.currency), amountOriginal: amt,
+    currency: f.currency, paymentMethod: f.paymentMethod, photo: f.photo
+  };
+  if (S.editId) {
+    S.expenses = S.expenses.map(e => e.id===S.editId ? expense : e);
+  } else {
+    S.expenses.push(expense);
+  }
+  S.editId = null; S.form = freshForm(); S.view = "list";
+  save(); render();
+}
+
+async function handlePhotoFile(file) {
+  if (!file) return;
+  S.extracting = true; S.view = "photo-review"; render();
+  const base64 = await fileToBase64(file);
+  S.photoData = "data:image/jpeg;base64," + base64;
+  S.form.photo = S.photoData;
+  const result = await extractFromPhoto(base64);
+  S.extractedData = result;
+  S.extracting = false;
+  if (result) {
+    if (result.description) S.form.description = result.description;
+    if (result.location) S.form.location = result.location;
+    if (result.amount) S.form.amountOriginal = result.amount.toString();
+    if (result.currency) S.form.currency = result.currency;
+    if (result.date) S.form.date = result.date;
+    if (result.paymentMethod) S.form.paymentMethod = result.paymentMethod;
+  }
+  render();
+}
+
+function addProject() {
+  const el = document.getElementById("newProjName");
+  if (el) S.newProjName = el.value;
+  if (!S.newProjName.trim()) return;
+  const id = S.newProjName.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+  if (!S.projects[S.newProjCat]) S.projects[S.newProjCat] = [];
+  S.projects[S.newProjCat].push({ id, name:S.newProjName.trim() });
+  S.newProjName = "";
+  save(); render();
+}
+
+function exportCSV() {
+  const header = "Date,Category,Project,Description,Location,Amount (USD),Original Amount,Currency,Payment Method\n";
+  const rows = S.expenses.sort((a,b)=>a.date.localeCompare(b.date)).map(e =>
+    `${e.date},${e.category},"${projName(e.project)}","${e.description}","${e.location}",${e.amountUSD.toFixed(2)},${e.amountOriginal},${e.currency},"${e.paymentMethod}"`
+  ).join("\n");
+  download("spendix-expenses.csv", header+rows, "text/csv");
+}
+
+function exportJSON() {
+  const data = JSON.stringify({ expenses:S.expenses, projects:S.projects }, null, 2);
+  download("spendix-backup.json", data, "application/json");
+}
+
+function importJSON(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.expenses) S.expenses = data.expenses;
+      if (data.projects) S.projects = data.projects;
+      save(); render();
+      alert("Import successful: " + S.expenses.length + " expenses loaded");
+    } catch { alert("Invalid JSON file"); }
+  };
+  reader.readAsText(file);
+}
+
+function download(name, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href=url; a.download=name; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── Init ───
+load();
+render();
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(e => console.log('SW registration failed:', e));
+}
+</script>
+</body>
+</html>
